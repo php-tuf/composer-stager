@@ -51,11 +51,11 @@ jobs:
                     ./vendor/bin/phpstan
 
     tests:
-        name: "Tests: ${{ matrix.os }} / PHP ${{ matrix.php }} / Symfony ^${{ matrix.symfony_major }} / deps ${{ matrix.dependencies }}${{ matrix.os == 'ubuntu' && matrix.dependencies == 'high' && matrix.php == '8.3' && matrix.symfony_major == '7' && ' w/ coverage' || '' }}"
+        name: "Tests: ${{ matrix.os }} / PHP ${{ matrix.php }} / Symfony ^${{ matrix.symfony_major }} / deps ${{ matrix.dependencies }}${{ matrix.os == 'ubuntu' && matrix.dependencies == 'high' && matrix.php == '8.4' && matrix.symfony_major == '7' && ' w/ coverage' || '' }}"
         runs-on: "${{ matrix.os }}-latest"
         env:
-            # Only collect coverage for ubuntu/8.3/high/Symfony 7.x
-            COVERAGE: ${{ matrix.os == 'ubuntu' && matrix.dependencies == 'high' && matrix.php == '8.3' && matrix.symfony_major == '7' }}
+            # Only collect coverage for ubuntu/8.4/high/Symfony 7.x. Keep this in sync with the Docker "coverage" script.
+            COVERAGE: ${{ matrix.os == 'ubuntu' && matrix.dependencies == 'high' && matrix.php == '8.4' && matrix.symfony_major == '7' }}
         strategy:
             fail-fast: false
             matrix:
@@ -138,7 +138,7 @@ jobs:
                         # Windows-specific test suite
                         ./vendor/bin/phpunit --no-coverage --exclude-group=no_windows --colors=always
                     elif [[ "${{ env.COVERAGE }}" == "true" ]]; then
-                        # Run with coverage collection (only ubuntu/8.3/high)
+                        # Run with coverage collection (only ubuntu/8.4/high/Symfony 7.x)
                         ./vendor/bin/phpunit --testsuite=coverage --exclude-group=windows_only --colors=always
                     else
                         # Standard test run without coverage
