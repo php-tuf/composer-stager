@@ -12,8 +12,11 @@ Composer Stager makes long-running Composer commands safe to run on a codebase i
 - [Installation](#installation)
 - [Usage](#usage)
 - [Configuring services](#configuring-services)
+- [Limitations](#limitations)
 - [Example](#example)
 - [Contributing](#contributing)
+- [Changelog](#changelog)
+- [Security](#security)
 
 ## Whom is it for?
 
@@ -98,13 +101,54 @@ class Updater
 
 Composer Stager uses the [dependency injection](https://en.wikipedia.org/wiki/Dependency_injection) pattern, and its services are best accessed via a container that supports autowiring, e.g., [Symfony's](https://symfony.com/doc/current/service_container.html). (Manual wiring is brittle and therefore not officially supported.) See [`services.yml`](services.yml) for a working example.
 
+## Limitations
+
+Everywhere:
+
+- `rsync` is required.
+- Many types of hard links and soft links (symlinks) are not supported. [See details and rationale.](preconditions/README.md#symlinks)
+- Having Composer installed as a PHAR, e.g., `composer.phar`, is not supported. See [#356](https://github.com/php-tuf/composer-stager/issues/356). (Work around it by renaming your executable to `composer` (no extension) or adding a symlink to it named `composer` in your `$PATH`.)
+- Having the active and staging directories both in the temp directory is not supported.
+- Syncing via remote protocols such as `scp://` is not supported.
+- Not all services do anything with the output callback.
+
+On Windows:
+
+- The active and staging directories cannot be nested one inside the other.
+- The active and staging directories cannot be on separate volumes. This may prevent use of the temp directory. It _may_ be possible to work around this by creating a symlink on one volume that points to the other directory across the volume boundary, but this has not been tested and is not officially supported.
+- Composer Stager is tested with [Chocolatey's rsync package](https://community.chocolatey.org/packages/rsync) on Windows. No other version is officially supported.
+
+The API's stability guarantees are described in the [backward compatibility policy](maintaining.md#backwards-compatibility).
+
 ## Example
 
 A complete, functioning example implementation of Composer Stager can be found in the [Composer Stager Console](https://github.com/php-tuf/composer-stager-console) repository.
 
 ## Contributing
 
-[Pull requests](https://github.com/php-tuf/composer-stager/pulls?q=is%3Apr+is%3Aopen+sort%3Aupdated-desc) are welcome. For major changes, please [open an issue](https://github.com/php-tuf/composer-stager/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc) first to discuss what you would like to change. Observe [the coding standards](https://github.com/php-tuf/composer-stager/wiki/Coding-standards-&-style-guide), and if you're able, add and update [the tests](https://github.com/php-tuf/composer-stager/wiki/Automated-testing-&-analysis) as appropriate.
+Composer Stager is developed on [GitHub](https://github.com/php-tuf/composer-stager). Before you start working on code, search the [issue queue](https://github.com/php-tuf/composer-stager/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc) and [open an issue](https://github.com/php-tuf/composer-stager/issues/new) if you can't find an existing one, especially for major changes, so the approach can be discussed first.
+
+To contribute code:
+
+1. Branch from `develop` and open a [pull request](https://github.com/php-tuf/composer-stager/pulls?q=is%3Apr+is%3Aopen+sort%3Aupdated-desc) against it. Keep commits atomic, and label the pull request (`Semver-Major`/`breaking-change`, `Semver-Minor`/`enhancement`) to categorize it in the release notes.
+1. Set up and verify your environment with `composer docker:build` and `composer quick`.
+1. Add or update tests. Every line of `src/` must be covered.
+1. Run the checks before you push: `composer quick`, `./vendor/bin/phpcs`, and `./vendor/bin/phpstan`.
+
+Guides:
+
+- [Local development](development.md)--setup, commands, Docker, and code style
+- [Testing](testing.md)
+- [Architecture](architecture.md)--layers, the public API, and recipes for common changes
+- [Maintaining](maintaining.md)--branching, backward compatibility, and releases
+
+## Changelog
+
+Release notes are generated from merged pull requests and published on the [Releases page](https://github.com/php-tuf/composer-stager/releases). See also the [backward compatibility policy](maintaining.md#backwards-compatibility).
+
+## Security
+
+To report a potential security issue, see the [security policy](SECURITY.md).
 
 ---
 
