@@ -4,21 +4,105 @@ The precondition system defines and inspects the conditions necessary to perform
 
 The class design contains three main concepts: 1) A precondition defines one atomic condition--e.g., directory exists or application is available--and the ability to test for its fulfillment. 2) A precondition tree is a composite of other preconditions and trees which can be mixed and nested indefinitely. In other words, it implements [the decorator design pattern](https://refactoring.guru/design-patterns/decorator). 3) An exception that can be thrown in case of an unfulfilled precondition and provide it to client code.
 
-This diagram depicts the detailed interfaces and relationships. New concrete preconditions should inherit their corresponding abstract classes, which handle precondition-nonspecific features like recursion and exception-handling. 
+This diagram depicts the detailed interfaces and relationships. New concrete preconditions should inherit their corresponding abstract classes, which handle precondition-nonspecific features like recursion and exception-handling.
 
-<br>
+```mermaid
+classDiagram
+    direction TB
 
-<div align="center"><img src="detail.png" alt="Detail diagram" /></div>
+    class PreconditionException {
+        <<RuntimeException>>
+        -PreconditionInterface precondition
+        +getPrecondition() PreconditionInterface
+    }
 
-<br>
+    class PreconditionInterface {
+        <<interface>>
+        +getName()
+        +getDescription()
+        +getStatusMessage()
+        +isFulfilled() bool
+        +assertIsFulfilled() void
+        +getLeaves() PreconditionInterface[]
+    }
 
-Below is a depiction of the actual hierarchy of preconditions.
+    class AbstractPrecondition {
+        <<abstract>>
+        +getStatusMessage()$ final
+        +isFulfilled()$ final
+        +getLeaves()$ final
+        #getFulfilledStatusMessage()*
+    }
 
-<br>
+    class ConcretePrecondition {
+        +getName()
+        +getDescription()
+        +assertIsFulfilled() void
+        #getFulfilledStatusMessage()
+    }
 
-<div align="center"><img src="hierarchy.png" alt="Hierarchy diagram" /></div>
+    class AbstractPreconditionsTree {
+        <<abstract>>
+        -PreconditionInterface[] children
+        +__construct(...children)
+        +getStatusMessage()
+        +isFulfilled() bool
+        +assertIsFulfilled() void
+        +getLeaves() PreconditionInterface[]
+        #getFulfilledStatusMessage()*
+    }
 
-<br>
+    class ConcretePreconditionsTree {
+        +__construct(...children)
+        +getName()
+        +getDescription()
+        #getFulfilledStatusMessage()
+    }
+
+    AbstractPrecondition ..|> PreconditionInterface
+    ConcretePrecondition --|> AbstractPrecondition
+    AbstractPreconditionsTree ..|> PreconditionInterface
+    ConcretePreconditionsTree --|> AbstractPreconditionsTree
+    PreconditionException *-- "1" PreconditionInterface
+    PreconditionInterface *-- "0..*" PreconditionInterface : children
+```
+
+Below is a depiction of the actual hierarchy of preconditions. An arrow means "is composed of".
+
+```mermaid
+flowchart LR
+    Beginner[BeginnerPreconditions] --> Common[CommonPreconditions]
+    Beginner --> Links[NoUnsupportedLinksExist]
+    Beginner --> StagingDirDoesNotExist
+
+    Stager[StagerPreconditions] --> Common
+    Stager --> StagingReady[StagingDirIsReady]
+
+    Committer[CommitterPreconditions] --> Common
+    Committer --> Links
+    Committer --> StagingReady
+
+    Cleaner[CleanerPreconditions] --> Common
+    Cleaner --> StagingReady
+
+    Common --> ActiveAndStagingDirsAreDifferent
+    Common --> ActiveReady[ActiveDirIsReady]
+    Common --> ComposerIsAvailable
+    Common --> HostSupportsRunningProcesses
+    Common --> NoNestingOnWindows
+    Common --> RsyncIsAvailable
+
+    ActiveReady --> ActiveDirExists
+    ActiveReady --> ActiveDirIsWritable
+
+    StagingReady --> StagingDirExists
+    StagingReady --> StagingDirIsWritable
+
+    Links --> NoAbsoluteSymlinksExist
+    Links --> NoHardLinksExist
+    Links --> NoLinksExistOnWindows
+    Links --> NoSymlinksPointOutsideTheCodebase
+```
 
 ## Symlinks
 
