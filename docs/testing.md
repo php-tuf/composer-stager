@@ -101,4 +101,4 @@ Reports are written to `var/infection/log/`. It's configured in [`tools/infectio
 - **Test matrix**: Ubuntu with PHP 8.1-8.5 and Symfony 6, 7, and 8 at the supported combinations, plus macOS and Windows on PHP 8.5 as smoke tests. Each combination installs with the lowest or highest dependencies as listed. The job at PHP 8.2/Symfony 7/highest is the "main" job and keeps the committed `composer.lock`; every other job deletes it so Composer resolves the latest (or lowest) allowed versions.
 - **Weekly runs** catch breakage from new dependency releases even when nobody has pushed.
 
-The Docker services mirror a subset of this matrix. See [Local development](development.md#running-the-tests-in-docker).
+The Docker services mirror a subset of this matrix. See [Local development](development.md#running-the-tests-in-docker). `DockerCiParityFunctionalTest` enforces that: every Docker service must have a matching Ubuntu CI job (the two known exceptions are listed in the test), the Docker and CI coverage jobs must agree, and the Docker files and Composer scripts must stay consistent with one another.
